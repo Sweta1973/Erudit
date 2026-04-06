@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Брейн-ринг: Интеллектуальная игра</title>
+    <style>
+        /* ==================== БАЗОВЫЕ СТИЛИ И ПЕРЕМЕННЫЕ ==================== */
+        :root {
+            --primary-orange: #FF9800;
+            --primary-green: #4CAF50;
+            --primary-blue: #2196F3;
+            --primary-yellow: #FFEB3B;
+            --primary-purple: #9C27B0;
+            --light-bg: #FFF9E6;
+            --dark-text: #2E2E2E;
+            --light-text: #FFFFFF;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.25);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb, #e3f2fd);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        /* ==================== КОНТЕЙНЕРЫ И ЭКРАНЫ ==================== */
+        .screen {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ==================== ЗАГОЛОВКИ И ТЕКСТ ==================== */
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        h1 svg {
+            width: 40px;
+            height: 40px;
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            margin: 25px 0 20px;
+            color: var(--primary-orange);
+        }
+        
+        p {
+            font-size: 1.3rem;
+            margin: 15px 0;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--primary-green);
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        /* ==================== КНОПКИ ==================== */
+        .btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.4rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 12px 8px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            background: #1976D2;
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-orange { background: var(--primary-orange); }
+        .btn-orange:hover { background: #F57C00; }
+        
+        .btn-green { background: var(--primary-green); }
+        .btn-green:hover { background: #388E3C; }
+        
+        .btn-purple { background: var(--primary-purple); }
+        .btn-purple:hover { background: #7B1FA2; }
+        
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 1.6rem;
+            min-width: 250px;
+            margin: 20px 10px;
+        }
+        
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            min-width: 150px;
+            margin: 8px 4px;
+        }
+        
+        .btn-disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .btn-disabled:hover {
+            background: var(--primary-blue);
+            transform: none;
+            box-shadow: var(--shadow);
+        }
+        
+        /* ==================== ФОРМЫ И ВВОД ==================== */
+        .team-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .team-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .team-input {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .team-input label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--primary-blue);
+        }
+        
+        .team-input input {
+            width: 100%;
+            padding: 14px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            transition: var(--transition);
+        }
+        
+        .team-input input:focus {
+            border-color: var(--primary-blue);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+        }
+        
+        /* ==================== УРОВНИ СЛОЖНОСТИ ==================== */
+        .difficulty-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-btn {
+            background: white;
+            border: 4px solid var(--primary-blue);
+            color: var(--dark-text);
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        .difficulty-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .difficulty-btn.easy {
+            border-color: var(--primary-green);
+            background: #E8F5E9;
+        }
+        
+        .difficulty-btn.medium {
+            border-color: var(--primary-orange);
+            background: #FFF3E0;
+        }
+        
+        .difficulty-btn.hard {
+            border-color: var(--primary-purple);
+            background: #F3E5F5;
+        }
+        
+        .difficulty-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 4px rgba(0,0,0,0.2);
+            font-weight: 700;
+        }
+        
+        .difficulty-points {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+        
+        .difficulty-btn.easy .difficulty-points { color: var(--primary-green); }
+        .difficulty-btn.medium .difficulty-points { color: var(--primary-orange); }
+        .difficulty-btn.hard .difficulty-points { color: var(--primary-purple); }
+        
+        /* ==================== ВОПРОСЫ И ОТВЕТЫ ==================== */
+        .question-container {
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-blue);
+        }
+        
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .answers-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .answer-btn {
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-size: 1.4rem;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+        
+        .answer-btn:hover {
+            border-color: var(--primary-blue);
+            transform: translateX(5px);
+            background: #f8fdff;
+        }
+        
+        .answer-btn.correct {
+            background: #E8F5E9;
+            border-color: var(--primary-green);
+            animation: pulse 0.4s;
+        }
+        
+        .answer-btn.incorrect {
+            background: #FFEBEE;
+            border-color: #f44336;
+            animation: shake 0.4s;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        
+        .answer-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        /* ==================== ИНФОРМАЦИЯ ОБ ИГРЕ ==================== */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e3f2fd;
+            padding: 15px 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .current-team {
+            background: var(--primary-yellow);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: var(--dark-text);
+        }
+        
+        .score-display {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .team-score {
+            background: white;
+            border-radius: 14px;
+            padding: 12px 20px;
+            min-width: 140px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary-blue);
+        }
+        
+        .team-score.team1 { border-color: #FF5722; }
+        .team-score.team2 { border-color: #4CAF50; }
+        .team-score.team3 { border-color: #2196F3; }
+        .team-score.team4 { border-color: #9C27B0; }
+        
+        .team-name {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .team-points {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+        
+        /* ==================== ОБРАТНАЯ СВЯЗЬ ==================== */
+        .feedback {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .feedback.correct {
+            color: var(--primary-green);
+            animation: bounce 0.5s;
+        }
+        
+        .feedback.incorrect {
+            color: #f44336;
+            animation: shake 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        
+        /* ==================== РЕЗУЛЬТАТЫ ==================== */
+        .results-container {
+            margin: 30px 0;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 25px;
+            margin: 12px 0;
+            background: white;
+            border-radius: 14px;
+            font-size: 1.5rem;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary-blue);
+        }
+        
+        .result-item.team1 { border-left-color: #FF5722; }
+        .result-item.team2 { border-left-color: #4CAF50; }
+        .result-item.team3 { border-left-color: #2196F3; }
+        .result-item.team4 { border-left-color: #9C27B0; }
+        
+        .result-points {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary-blue);
+        }
+        
+        .final-message {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 25px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-yellow), #FFC107);
+            border-radius: var(--border-radius);
+            color: var(--dark-text);
+            box-shadow: var(--shadow);
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* ==================== КОНФЕТТИ ==================== */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+        
+        /* ==================== ЗВУКОВЫЕ НАСТРОЙКИ ==================== */
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-size: 1.5rem;
+            z-index: 20;
+            transition: var(--transition);
+        }
+        
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            background: var(--light-bg);
+        }
+        
+        .sound-toggle.muted::after {
+            content: "🔇";
+        }
+        
+        .sound-toggle:not(.muted)::after {
+            content: "🔊";
+        }
+        
+        /* ==================== АДАПТИВНОСТЬ ==================== */
+        @media (max-width: 768px) {
+            .screen {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2.3rem;
+            }
+            
+            h2 {
+                font-size: 1.9rem;
+            }
+            
+            .question-text {
+                font-size: 1.6rem;
+            }
+            
+            .answer-btn {
+                font-size: 1.3rem;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 14px 24px;
+                font-size: 1.3rem;
+                min-width: 180px;
+            }
+            
+            .btn-large {
+                padding: 18px 32px;
+                font-size: 1.5rem;
+                min-width: 220px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+                font-size: 1.2rem;
+            }
+            
+            .score-display {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .team-score {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .screen {
+                padding: 15px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.4rem;
+            }
+            
+            .answer-btn {
+                font-size: 1.2rem;
+                padding: 12px 15px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 1.2rem;
+                min-width: 160px;
+                margin: 8px 4px;
+            }
+            
+            .difficulty-btn {
+                padding: 12px 15px;
+                font-size: 1.1rem;
+                min-width: 140px;
+            }
+            
+            .team-inputs {
+                gap: 12px;
+            }
+            
+            .team-input input {
+                padding: 12px;
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* ==================== ДОПОЛНИТЕЛЬНЫЕ ЭЛЕМЕНТЫ ==================== */
+        .emoji-icon {
+            font-size: 1.8rem;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        .subject-tag {
+            display: inline-block;
+            background: var(--primary-blue);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-green);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* ==================== СТИЛИ ДЛЯ ИКОНКОВ SVG ==================== */
+        .svg-icon {
+            width: 24px;
+            height: 24px;
+            vertical-align: middle;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+    <!-- Холст для конфетти -->
+    <canvas id="confetti-canvas"></canvas>
+    
+    <!-- Кнопка управления звуком -->
+    <button id="sound-toggle" class="sound-toggle" aria-label="Включить/выключить звук"></button>
+    
+    <!-- ЭКРАН ПРИВЕТСТВИЯ -->
+    <section id="welcome-screen" class="screen active">
+        <h1>
+            <svg viewBox="0 0 24 24" class="svg-icon">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+            </svg>
+            Брейн-ринг
+        </h1>
+        <p class="subtitle">Интеллектуальная игра для эрудитов</p>
+        <p>Проверьте свои знания по географии, литературе, химии, биологии и истории Беларуси!</p>
+        
+        <div class="team-inputs">
+            <div class="team-input">
+                <label for="team1">Команда 1 🦁</label>
+                <input type="text" id="team1" placeholder="Введите название" maxlength="20">
+            </div>
+            <div class="team-input">
+                <label for="team2">Команда 2 🦊</label>
+                <input type="text" id="team2" placeholder="Введите название" maxlength="20">
+            </div>
+            <div class="team-input">
+                <label for="team3">Команда 3 🦉</label>
+                <input type="text" id="team3" placeholder="Введите название" maxlength="20">
+            </div>
+            <div class="team-input">
+                <label for="team4">Команда 4 🦄</label>
+                <input type="text" id="team4" placeholder="Введите название" maxlength="20">
+            </div>
+        </div>
+        
+        <button id="start-btn" class="btn btn-large btn-orange">
+            <span class="emoji-icon">🚀</span> Начать игру
+        </button>
+        
+        <p style="margin-top: 25px; font-size: 1.1rem; color: #666;">
+            💡 Если не вводить названия, команды будут созданы автоматически
+        </p>
+    </section>
+    
+    <!-- ИГРОВОЙ ЭКРАН -->
+    <section id="game-screen" class="screen">
+        <div class="game-info">
+            <div>Вопрос <span id="question-counter">1</span> из 24</div>
+            <div>Следующая команда: <span id="current-team" class="current-team">Команда 1</span></div>
+        </div>
+        
+        <div class="score-display">
+            <div class="team-score team1">
+                <span class="team-name" id="score-team1">Команда 1</span>
+                <div class="team-points" id="points-team1">0</div>
+            </div>
+            <div class="team-score team2">
+                <span class="team-name" id="score-team2">Команда 2</span>
+                <div class="team-points" id="points-team2">0</div>
+            </div>
+            <div class="team-score team3">
+                <span class="team-name" id="score-team3">Команда 3</span>
+                <div class="team-points" id="points-team3">0</div>
+            </div>
+            <div class="team-score team4">
+                <span class="team-name" id="score-team4">Команда 4</span>
+                <div class="team-points" id="points-team4">0</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <h2 id="question-text" class="question-text">Загрузка вопроса...</h2>
+        <div class="subject-tag" id="subject-tag">География</div>
+        
+        <div class="answers-container" id="answers-container">
+            <!-- Ответы будут добавлены через JavaScript -->
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <button id="next-btn" class="btn btn-green hidden">
+            <span class="emoji-icon">➡️</span> Следующий вопрос
+        </button>
+    </section>
+    
+    <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+    <section id="results-screen" class="screen">
+        <h1>
+            <svg viewBox="0 0 24 24" class="svg-icon">
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
+            </svg>
+            Результаты игры
+        </h1>
+        
+        <div class="results-container">
+            <div class="result-item team1">
+                <span id="result-team1">Команда 1</span>
+                <span class="result-points" id="result-points1">0</span>
+            </div>
+            <div class="result-item team2">
+                <span id="result-team2">Команда 2</span>
+                <span class="result-points" id="result-points2">0</span>
+            </div>
+            <div class="result-item team3">
+                <span id="result-team3">Команда 3</span>
+                <span class="result-points" id="result-points3">0</span>
+            </div>
+            <div class="result-item team4">
+                <span id="result-team4">Команда 4</span>
+                <span class="result-points" id="result-points4">0</span>
+            </div>
+        </div>
+        
+        <div class="final-message" id="final-message">
+            Отличная работа! Вы настоящие эрудиты! 🎉
+        </div>
+        
+        <button id="restart-btn" class="btn btn-large btn-purple">
+            <span class="emoji-icon">🔄</span> Сыграть снова
+        </button>
+        
+        <p style="margin-top: 25px; font-size: 1.2rem; color: #555;">
+            Спасибо за участие в интеллектуальной игре «Брейн-ринг»!
+        </p>
+    </section>
+
+    <script>
+        /* ==================== КОНФИГУРАЦИЯ ИГРЫ ==================== */
+        // Вопросы игры: 24 вопроса по 3 уровням сложности (8 вопросов на уровень)
+        // Предметы: география, литература, химия, биология, история Беларуси
+        const QUESTIONS = [
+            // ЛЕГКИЙ УРОВЕНЬ (10 баллов)
+            {
+                question: "Столица Беларуси?",
+                answers: ["Минск", "Брест", "Гродно", "Витебск"],
+                correct: 0,
+                subject: "История Беларуси",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Какая река является самой длинной в Беларуси?",
+                answers: ["Неман", "Припять", "Днепр", "Западная Двина"],
+                correct: 2,
+                subject: "География",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Кто написал поэму «Тарас на Парнасе»?",
+                answers: ["Янка Купала", "Константин Вереницын", "Винцент Дунин-Марцинкевич", "Максим Богданович"],
+                correct: 1,
+                subject: "Литература",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Какой химический элемент обозначается символом 'O'?",
+                answers: ["Золото", "Кислород", "Олово", "Осмий"],
+                correct: 1,
+                subject: "Химия",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Какой орган человека отвечает за перекачивание крови?",
+                answers: ["Легкие", "Мозг", "Сердце", "Печень"],
+                correct: 2,
+                subject: "Биология",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "В каком году Беларусь получила независимость?",
+                answers: ["1990", "1991", "1994", "1996"],
+                correct: 1,
+                subject: "История Беларуси",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Какой материк самый большой по площади?",
+                answers: ["Африка", "Северная Америка", "Евразия", "Антарктида"],
+                correct: 2,
+                subject: "География",
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Кто является автором романа «Люди на болоте»?",
+                answers: ["Иван Мележ", "Василь Быков", "Кузьма Чорный", "Максим Танк"],
+                correct: 0,
+                subject: "Литература",
+                difficulty: "easy",
+                points: 10
+            },
+            
+            // СРЕДНИЙ УРОВЕНЬ (20 баллов)
+            {
+                question: "Какой заповедник в Беларуси является самым старым?",
+                answers: ["Березинский", "Нарочанский", "Беловежская пуща", "Припятский"],
+                correct: 2,
+                subject: "География",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Как называется первая печатная книга на белорусском языке?",
+                answers: ["Апостол", "Псалтырь", "Евангелие", "Часослов"],
+                correct: 0,
+                subject: "История Беларуси",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Какая формула у воды?",
+                answers: ["CO2", "H2O", "NaCl", "O2"],
+                correct: 1,
+                subject: "Химия",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Какой процесс в растениях приводит к выделению кислорода?",
+                answers: ["Дыхание", "Фотосинтез", "Транспирация", "Гликолиз"],
+                correct: 1,
+                subject: "Биология",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Кто написал стихотворение «Спадчына»?",
+                answers: ["Максим Богданович", "Янка Купала", "Якуб Колас", "Петрусь Бровка"],
+                correct: 1,
+                subject: "Литература",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Какая область Беларуси граничит с Польшей и Литвой одновременно?",
+                answers: ["Брестская", "Гродненская", "Витебская", "Минская"],
+                correct: 1,
+                subject: "География",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Какой металл является жидким при комнатной температуре?",
+                answers: ["Железо", "Ртуть", "Алюминий", "Медь"],
+                correct: 1,
+                subject: "Химия",
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Сколько хромосом в нормальной человеческой клетке?",
+                answers: ["23", "46", "48", "92"],
+                correct: 1,
+                subject: "Биология",
+                difficulty: "medium",
+                points: 20
+            },
+            
+            // СЛОЖНЫЙ УРОВЕНЬ (30 баллов) - ИСПРАВЛЕННЫЕ ВОПРОСЫ ⬇️
+            {
+                question: "В каком году была основана Белорусская ССР?",
+                answers: ["1917", "1919", "1922", "1941"],
+                correct: 1,
+                subject: "История Беларуси",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                // ✅ ИСПРАВЛЕНО: физик вместо химика, правильный ответ - Жорес Алфёров
+                question: "Какой ученый-физик, родившийся в Беларуси, получил Нобелевскую премию?",
+                answers: ["Дмитрий Менделеев", "Илья Пригожин", "Жорес Алфёров", "Андрей Сахаров"],
+                correct: 2,  // ✅ Жорес Алфёров (Нобелевская премия по физике 2000, родился в Витебске)
+                subject: "История Беларуси",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                question: "Какой белорусский поэт написал поэму «Новая зямля»?",
+                answers: ["Янка Купала", "Якуб Колас", "Максим Танк", "Аркадий Кулешов"],
+                correct: 1,
+                subject: "Литература",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                question: "Какой тип крови возвращается к сердцу по легочным венам?",
+                answers: ["Венозная", "Артериальная", "Смешанная", "Лимфа"],
+                correct: 1,
+                subject: "Биология",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                // ✅ ИСПРАВЛЕНО: правильный ответ - Витебск (город трёх рек)
+                question: "Какой город Беларуси известен как «город трех рек»?",
+                answers: ["Витебск", "Гомель", "Могилев", "Полоцк"],
+                correct: 0,  // ✅ Витебск (реки: Западная Двина, Витьба, Лучеса)
+                subject: "География",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                question: "Какой химический элемент имеет атомный номер 79?",
+                answers: ["Серебро", "Золото", "Платина", "Ртуть"],
+                correct: 1,
+                subject: "Химия",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                question: "Как называется процесс деления клетки, при котором образуются половые клетки?",
+                answers: ["Митоз", "Мейоз", "Амитоз", "Цитокинез"],
+                correct: 1,
+                subject: "Биология",
+                difficulty: "hard",
+                points: 30
+            },
+            {
+                question: "Кто был первым президентом Республики Беларусь?",
+                answers: ["Станислав Шушкевич", "Александр Лукашенко", "Вячеслав Кебич", "Мечислав Гриб"],
+                correct: 1,
+                subject: "История Беларуси",
+                difficulty: "hard",
+                points: 30
+            }
+        ];
+        
+        /* ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==================== */
+        let teams = []; // Массив с названиями команд
+        let scores = [0, 0, 0, 0]; // Очки команд
+        let currentTeamIndex = 0; // Индекс текущей команды (0-3)
+        let currentQuestionIndex = 0; // Индекс текущего вопроса
+        let availableQuestions = []; // Вопросы, доступные для выбора
+        let gameActive = false; // Флаг активности игры
+        let soundEnabled = true; // Флаг включения звука
+        let audioContext = null; // Контекст для Web Audio API
+        
+        /* ==================== ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ==================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Инициализация аудио контекста при первом взаимодействии
+            document.body.addEventListener('click', initAudio, { once: true });
+            
+            // Настройка кнопок
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('restart-btn').addEventListener('click', restartGame);
+            document.getElementById('next-btn').addEventListener('click', nextQuestion);
+            document.getElementById('sound-toggle').addEventListener('click', toggleSound);
+            
+            // Инициализация конфетти-холста
+            setupConfettiCanvas();
+            
+            // Установка начальных названий команд
+            setupDefaultTeamNames();
+        });
+        
+        /* ==================== АУДИО СИСТЕМА (Web Audio API) ==================== */
+        // Инициализация аудио контекста
+        function initAudio() {
+            if (!audioContext) {
+                try {
+                    window.AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioContext = new AudioContext();
+                } catch (e) {
+                    console.log("Web Audio API не поддерживается в этом браузере");
+                    soundEnabled = false;
+                    document.getElementById('sound-toggle').classList.add('muted');
+                }
+            }
+        }
+        
+        // Воспроизведение звука правильного ответа
+        function playCorrectSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const now = audioContext.currentTime;
+            const frequencies = [523.25, 659.25, 783.99, 1046.50];
+            
+            frequencies.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = freq;
+                
+                gainNode.gain.setValueAtTime(0.3, now + index * 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.2);
+                
+                oscillator.start(now + index * 0.1);
+                oscillator.stop(now + index * 0.1 + 0.2);
+            });
+        }
+        
+        // Воспроизведение звука неправильного ответа
+        function playIncorrectSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const now = audioContext.currentTime;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'square';
+            oscillator.frequency.value = 150;
+            
+            gainNode.gain.setValueAtTime(0.2, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            
+            oscillator.start(now);
+            oscillator.stop(now + 0.3);
+        }
+        
+        // Воспроизведение фанфар для финальных результатов
+        function playFanfare() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const now = audioContext.currentTime;
+            const notes = [
+                { freq: 523.25, duration: 0.3, delay: 0 },
+                { freq: 659.25, duration: 0.3, delay: 0.3 },
+                { freq: 783.99, duration: 0.3, delay: 0.6 },
+                { freq: 1046.50, duration: 0.6, delay: 0.9 }
+            ];
+            
+            notes.forEach(note => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'triangle';
+                oscillator.frequency.value = note.freq;
+                
+                gainNode.gain.setValueAtTime(0.4, now + note.delay);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + note.delay + note.duration);
+                
+                oscillator.start(now + note.delay);
+                oscillator.stop(now + note.delay + note.duration);
+            });
+        }
+        
+        // Переключение звука
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const toggleBtn = document.getElementById('sound-toggle');
+            if (soundEnabled) {
+                toggleBtn.classList.remove('muted');
+                initAudio();
+            } else {
+                toggleBtn.classList.add('muted');
+            }
+        }
+        
+        /* ==================== КОНФЕТТИ АНИМАЦИЯ ==================== */
+        function setupConfettiCanvas() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            class Confetti {
+                constructor() { this.reset(); }
+                
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = -20;
+                    this.size = Math.random() * 8 + 4;
+                    this.speedY = Math.random() * 3 + 2;
+                    this.speedX = Math.random() * 2 - 1;
+                    this.rotation = Math.random() * 360;
+                    this.rotationSpeed = Math.random() * 10 - 5;
+                    this.color = `hsl(${Math.random() * 360}, 70%, 60%)`;
+                    this.opacity = 1;
+                }
+                
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.rotation += this.rotationSpeed;
+                    this.opacity -= 0.005;
+                    if (this.y > canvas.height + 20 || this.opacity <= 0) this.reset();
+                }
+                
+                draw(ctx) {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation * Math.PI / 180);
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size/2);
+                    ctx.restore();
+                }
+            }
+            
+            const confettiPieces = [];
+            for (let i = 0; i < 150; i++) confettiPieces.push(new Confetti());
+            
+            let animationId = null;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiPieces.forEach(piece => { piece.update(); piece.draw(ctx); });
+                animationId = requestAnimationFrame(animateConfetti);
+            }
+            
+            window.startConfetti = function(duration = 3000) {
+                canvas.style.display = 'block';
+                if (animationId) cancelAnimationFrame(animationId);
+                animateConfetti();
+                setTimeout(() => {
+                    canvas.style.display = 'none';
+                    if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+                }, duration);
+            };
+        }
+        
+        /* ==================== УПРАВЛЕНИЕ ИГРОЙ ==================== */
+        function setupDefaultTeamNames() {
+            const defaultNames = ["Львы 🦁", "Лисы 🦊", "Совы 🦉", "Единороги 🦄"];
+            for (let i = 1; i <= 4; i++) {
+                const input = document.getElementById(`team${i}`);
+                if (!input.value.trim()) input.value = defaultNames[i-1];
+            }
+        }
+        
+        function startGame() {
+            teams = [];
+            for (let i = 1; i <= 4; i++) {
+                const name = document.getElementById(`team${i}`).value.trim() || `Команда ${i}`;
+                teams.push(name);
+                document.getElementById(`score-team${i}`).textContent = name;
+                document.getElementById(`result-team${i}`).textContent = name;
+            }
+            
+            scores = [0, 0, 0, 0];
+            currentTeamIndex = 0;
+            currentQuestionIndex = 0;
+            gameActive = true;
+            prepareQuestions();
+            updateScoreDisplay();
+            document.getElementById('current-team').textContent = teams[currentTeamIndex];
+            switchScreen('game-screen');
+            loadQuestion();
+        }
+        
+        function prepareQuestions() {
+            const easy = QUESTIONS.filter(q => q.difficulty === 'easy').sort(() => Math.random() - 0.5);
+            const medium = QUESTIONS.filter(q => q.difficulty === 'medium').sort(() => Math.random() - 0.5);
+            const hard = QUESTIONS.filter(q => q.difficulty === 'hard').sort(() => Math.random() - 0.5);
+            availableQuestions = [...easy, ...medium, ...hard];
+        }
+        
+        function loadQuestion() {
+            if (currentQuestionIndex >= availableQuestions.length) { endGame(); return; }
+            
+            const question = availableQuestions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('subject-tag').textContent = question.subject;
+            document.getElementById('question-counter').textContent = currentQuestionIndex + 1;
+            document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / availableQuestions.length) * 100}%`;
+            
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span> ${answer}`;
+                btn.addEventListener('click', () => selectAnswer(index, question.correct, question.points));
+                answersContainer.appendChild(btn);
+            });
+            
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').classList.add('hidden');
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = false);
+        }
+        
+        function selectAnswer(selectedIndex, correctIndex, points) {
+            if (!gameActive) return;
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.disabled = true);
+            
+            const feedbackEl = document.getElementById('feedback');
+            const answerBtns = document.querySelectorAll('.answer-btn');
+            
+            if (selectedIndex === correctIndex) {
+                scores[currentTeamIndex] += points;
+                updateScoreDisplay();
+                answerBtns[selectedIndex].classList.add('correct');
+                feedbackEl.innerHTML = '<span class="emoji-icon">✅</span> Правильно!';
+                feedbackEl.className = 'feedback correct';
+                playCorrectSound();
+                if (points >= 20) window.startConfetti(1500);
+            } else {
+                answerBtns[selectedIndex].classList.add('incorrect');
+                answerBtns[correctIndex].classList.add('correct');
+                feedbackEl.innerHTML = '<span class="emoji-icon">❌</span> Неправильно!';
+                feedbackEl.className = 'feedback incorrect';
+                playIncorrectSound();
+            }
+            document.getElementById('next-btn').classList.remove('hidden');
+            gameActive = false;
+        }
+        
+        function nextQuestion() {
+            currentTeamIndex = (currentTeamIndex + 1) % 4;
+            currentQuestionIndex++;
+            document.getElementById('current-team').textContent = teams[currentTeamIndex];
+            gameActive = true;
+            loadQuestion();
+        }
+        
+        function updateScoreDisplay() {
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`points-team${i+1}`).textContent = scores[i];
+            }
+        }
+        
+        function endGame() {
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`result-points${i+1}`).textContent = scores[i];
+            }
+            
+            const maxScore = Math.max(...scores);
+            const winners = scores.map((score, index) => ({name: teams[index], score}))
+                                  .filter(team => team.score === maxScore);
+            
+            const finalMessageEl = document.getElementById('final-message');
+            if (maxScore >= 200) {
+                finalMessageEl.textContent = "Великолепно! Вы настоящие гении! 🏆✨";
+                finalMessageEl.style.background = "linear-gradient(135deg, #FFD700, #FFA500)";
+            } else if (maxScore >= 120) {
+                finalMessageEl.textContent = "Отличная работа! Вы настоящие эрудиты! 🎉👏";
+                finalMessageEl.style.background = "linear-gradient(135deg, #4CAF50, #8BC34A)";
+            } else if (maxScore >= 60) {
+                finalMessageEl.textContent = "Хороший результат! Продолжайте учиться! 📚💪";
+                finalMessageEl.style.background = "linear-gradient(135deg, #2196F3, #64B5F6)";
+            } else {
+                finalMessageEl.textContent = "Не сдавайтесь! Знания приходят с практикой! 🌟🚀";
+                finalMessageEl.style.background = "linear-gradient(135deg, #9C27B0, #BA68C8)";
+            }
+            
+            if (winners.length > 1) {
+                finalMessageEl.textContent = `Победила дружба! ${winners.map(w => w.name).join(' и ')} набрали ${maxScore} очков! 🤝🎉`;
+            }
+            
+            playFanfare();
+            window.startConfetti(4000);
+            switchScreen('results-screen');
+        }
+        
+        function restartGame() {
+            switchScreen('welcome-screen');
+            for (let i = 1; i <= 4; i++) document.getElementById(`team${i}`).value = '';
+            setupDefaultTeamNames();
+        }
+        
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+        
+        // Обработка Enter в полях ввода
+        document.querySelectorAll('.team-input input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') document.getElementById('start-btn').click();
+            });
+        });
+        
+        // Предотвращение прокрутки на мобильных
+        document.querySelectorAll('.btn, .answer-btn, .difficulty-btn').forEach(element => {
+            element.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                element.click();
+            }, { passive: false });
+        });
+        
+        window.addEventListener('load', setupDefaultTeamNames);
+    </script>
+</body>
+</html>
